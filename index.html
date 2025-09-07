@@ -1,0 +1,397 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Un Cavaliere alla scoperta di Javascript - GDR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #b33c00, #662200);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card {
+            border-radius: 1rem;
+        }
+
+        .progress {
+            height: 25px;
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+
+        #log {
+            height: 220px;
+            overflow-y: auto;
+            font-family: monospace;
+            background-color: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            transition: 0.2s;
+        }
+
+        .modal-content {
+            background: linear-gradient(to right, #5a2d00, #3d1a00);
+            color: #fff;
+        }
+
+        .list-group-item {
+            background: linear-gradient(to right, #662200, #b33c00);
+            color: #fff;
+            border: none;
+        }
+
+        .badge-custom {
+            background: gold;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="container my-4">
+        <div class="card shadow">
+            <div class="card-header text-center">
+                <h1 class="h3 mb-0">🛡️ Un Cavaliere <span class="badge badge-custom">alla scoperta di Javascript</span> ⚔️</h1>
+                <small class="text-light">Sviluppato dalla classe di Bitcamp</small> <br />
+                <img src="img/guerra.jpg" style="height:300px; width:80%" class="mt-2 rounded" alt="banner" />
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <!-- Colonna Giocatore -->
+                    <div class="col-md-6">
+                        <h4 class="mb-3">🧙 Giocatore</h4>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label">Nome</label>
+                                <input id="campoNome" class="form-control" type="text" placeholder="Eroe" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Difficoltà</label>
+                                <select id="campoDiff" class="form-select">
+                                    <option value="facile">Facile</option>
+                                    <option value="normale" selected>Normale</option>
+                                    <option value="difficile">Difficile</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p><strong>Nome:</strong> <span id="nome"></span></p>
+                        <p>Salute: <span id="saluteNum"></span></p>
+                        <div class="progress mb-2">
+                            <div id="barraGiocatore" class="progress-bar bg-success"></div>
+                        </div>
+                        <p>Attacco: <span id="attacco"></span></p>
+                        <p>Punteggio: <span id="punteggio"></span></p>
+                        <p>Livello: <span id="livello"></span></p>
+                        <p>Monete: <span id="monete"></span> 🪙</p>
+                        <p>Pozioni: <span id="pozioni"></span> 🧪</p>
+
+                        <div class="d-grid gap-2 d-md-block mt-3">
+                            <button id="btnAttacca" class="btn btn-success">⚔️ Attacca</button>
+                            <button id="btnPozione" class="btn btn-secondary">🧪 Usa Pozione</button>
+                            <button id="btnShop" class="btn btn-warning">🏬 Shop</button>
+                            <button id="btnReset" class="btn btn-danger">🔄 Riavvia Gioco</button>
+                            <button id="btnApplica" class="btn btn-outline-primary mt-1">🎯 Applica Impostazioni</button>
+                        </div>
+                    </div>
+
+                    <!-- Colonna Nemico -->
+                    <div class="col-md-6">
+                        <h4 class="mb-3">👹 Nemico</h4>
+                        <p><strong>Nome:</strong> <span id="nomeNemico"></span></p>
+                        <p>Salute: <span id="saluteNemicoNum"></span></p>
+                        <div class="progress mb-2">
+                            <div id="barraNemico" class="progress-bar bg-danger"></div>
+                        </div>
+                        <p>Attacco: <span id="attaccoNemico"></span></p>
+                        <button id="btnCambia" class="btn btn-info">💨 Cambia Nemico</button>
+
+                        <div class="card mt-3" id="immagineNemico">
+                            <div class="row g-0">
+                                <div class="col-md-4">
+                                    <img id="imgNemico" src="" class="img-fluid rounded-start" alt="Nemico">
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="card-body">
+                                        <h5 id="titoloNemico" class="card-title"></h5>
+                                        <p id="descrizioneNemico" class="card-text"></p>
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item">Attacco: <span id="infoAttaccoNemico"></span></li>
+                                            <li class="list-group-item">Salute: <span id="infoSaluteNemico"></span></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- row -->
+
+                <hr />
+                <h5>📜 Registro Eventi</h5>
+                <div id="log" class="border"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SHOP -->
+    <div class="modal fade" id="shopModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title w-100 text-center">🏪 Negozio dell'Avventuriero</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+                <div class="modal-body text-center" style="background-image:url(img/taverna.png); background-size:cover;">
+                    <p>Hai <strong><span id="moneteShop">0</span></strong> 🪙</p>
+                    <div id="shopMsg" class="mb-2"></div>
+                    <div class="row justify-content-center g-4">
+                        <!-- Pozione -->
+                        <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                            <div class="card h-100">
+                                <img src="img/pozione.jpeg" class="card-img-top" alt="Pozione">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title">Pozione</h6>
+                                    <p class="card-text small">🧪 Pozione (cura 25 HP) - 4 🪙</p>
+                                    <button id="buyPozioneBtn" class="btn btn-sm btn-primary w-100">Compra</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Spada -->
+                        <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                            <div class="card h-100">
+                                <img src="img/spada.jpeg" class="card-img-top" alt="Spada">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title">Spada</h6>
+                                    <p class="card-text small">⚔️ Spada (+3 Attacco) - 10 🪙</p>
+                                    <button id="buySpadaBtn" class="btn btn-sm btn-danger w-100">Compra</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Scudo -->
+                        <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                            <div class="card h-100">
+                                <img src="img/scudo.jpeg" class="card-img-top" alt="Scudo">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title">Scudo</h6>
+                                    <p class="card-text small">🛡️ Scudo (-20% danni subiti) - 8 🪙</p>
+                                    <button id="buyScudoBtn" class="btn btn-sm btn-success w-100">Compra</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- row -->
+                </div><!-- body -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var giocatore = {
+            nome: "Eroe",
+            salute: 100,
+            saluteMax: 100,
+            attacco: 12,
+            punteggio: 0,
+            livello: 1,
+            monete: 0,
+            pozioni: 1,
+            spada: false,
+            scudo: false
+        };
+
+        var difficolta = "normale";
+        var probabilitaCritico = 0.15;
+        var probabilitaSchivata = 0.10;
+        var riduzioneDanno = 1.0;
+        var mostri = [
+            { nome: "Goblin", baseSalute: 30, baseAttacco: 8, immagine: "img/goblin.jpeg" },
+            { nome: "Orco", baseSalute: 50, baseAttacco: 12, immagine: "img/orco.jpeg" },
+            { nome: "Drago", baseSalute: 80, baseAttacco: 18, immagine: "img/dragoRosso.jpeg" }
+        ];
+        var nemico = null;
+
+        function casualeIntero(min, maxIncluso) { return Math.floor(Math.random() * (maxIncluso - min + 1)) + min; }
+        function casualeProb() { return Math.random(); }
+        function limita(valore, min, max) { if (valore < min) return min; if (valore > max) return max; return valore; }
+        function moltiplicatoreDifficolta() { if (difficolta === "facile") return 0.9; if (difficolta === "difficile") return 1.15; return 1.0; }
+
+        function nuovoNemico() {
+            var base = mostri[casualeIntero(0, mostri.length - 1)];
+            var hp = Math.round(base.baseSalute * moltiplicatoreDifficolta());
+            var atk = Math.round(base.baseAttacco * moltiplicatoreDifficolta());
+            nemico = { nome: base.nome, salute: hp, saluteMax: hp, attacco: atk, immagine: base.immagine };
+            document.getElementById("imgNemico").src = nemico.immagine;
+            document.getElementById("imgNemico").alt = nemico.nome;
+            document.getElementById("titoloNemico").textContent = nemico.nome;
+            document.getElementById("descrizioneNemico").textContent = "Un temibile " + nemico.nome + " pronto a combattere!";
+            document.getElementById("infoAttaccoNemico").textContent = nemico.attacco;
+            document.getElementById("infoSaluteNemico").textContent = nemico.saluteMax;
+        }
+
+        function aggiornaUI() {
+            document.getElementById("nome").textContent = giocatore.nome;
+            document.getElementById("saluteNum").textContent = giocatore.salute + "/" + giocatore.saluteMax;
+            document.getElementById("attacco").textContent = giocatore.attacco;
+            document.getElementById("punteggio").textContent = giocatore.punteggio;
+            document.getElementById("livello").textContent = giocatore.livello;
+            document.getElementById("monete").textContent = giocatore.monete;
+            document.getElementById("pozioni").textContent = giocatore.pozioni;
+            document.getElementById("barraGiocatore").style.width = Math.round(giocatore.salute / giocatore.saluteMax * 100) + "%";
+            if (nemico) {
+                document.getElementById("nomeNemico").textContent = nemico.nome;
+                document.getElementById("saluteNemicoNum").textContent = nemico.salute + "/" + nemico.saluteMax;
+                document.getElementById("attaccoNemico").textContent = nemico.attacco;
+                document.getElementById("barraNemico").style.width = Math.round(nemico.salute / nemico.saluteMax * 100) + "%";
+            }
+            document.getElementById("btnPozione").disabled = (giocatore.pozioni <= 0) || (giocatore.salute <= 0);
+            document.getElementById("btnAttacca").disabled = (giocatore.salute <= 0);
+            aggiornaShopUI();
+        }
+
+        function scriviLog(testo, tipo) {
+            var area = document.getElementById("log");
+            var colore = "text-info";
+            if (tipo === "ok") colore = "text-success"; else if (tipo === "ko") colore = "text-danger"; else if (tipo === "coin") colore = "text-warning";
+            var riga = '<div class="' + colore + '">' + testo + '</div>';
+            area.innerHTML += riga;
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function turnoGiocatore() {
+            var danno = giocatore.attacco;
+            if (casualeProb() < probabilitaCritico) { danno = Math.round(danno * 1.5); scriviLog("💥 Colpo critico!", "ok"); }
+            nemico.salute = limita(nemico.salute - danno, 0, nemico.saluteMax);
+            scriviLog("Colpisci " + nemico.nome + " per " + danno + " danni.", "ok");
+        }
+
+        function turnoNemico() {
+            if (casualeProb() < probabilitaSchivata) { scriviLog("💨 Schivi l'attacco di " + nemico.nome + "!", "ok"); return; }
+            var dannoSubito = Math.round(nemico.attacco * riduzioneDanno);
+            giocatore.salute = limita(giocatore.salute - dannoSubito, 0, giocatore.saluteMax);
+            scriviLog(nemico.nome + " ti infligge " + dannoSubito + " danni.", "ko");
+        }
+
+        function controllaEsiti() {
+            if (giocatore.salute <= 0) { scriviLog("💀 Sei stato sconfitto. GAME OVER", "ko"); aggiornaUI(); return "fine"; }
+            if (nemico.salute <= 0) { scriviLog("🎉 Hai sconfitto " + nemico.nome + "!", "ok"); ricompensaVittoria(); nuovoNemico(); aggiornaUI(); return "nuovo-nemico"; }
+            return "continua";
+        }
+
+        function ricompensaVittoria() {
+            giocatore.punteggio++;
+            if (casualeProb() < 0.5) {
+                var cura = casualeIntero(10, 19);
+                giocatore.salute = limita(giocatore.salute + cura, 0, giocatore.saluteMax);
+                scriviLog("💚 Recuperi " + cura + " punti salute.", "ok");
+            } else {
+                var monete = casualeIntero(2, 5);
+                giocatore.monete += monete;
+                scriviLog("💰 Ottieni " + monete + " monete.", "coin");
+            }
+            if (giocatore.punteggio >= 5 && giocatore.livello < 10) {
+                giocatore.livello++;
+                giocatore.punteggio = 0;
+                giocatore.salute = giocatore.saluteMax;
+                giocatore.attacco += 2;
+                if (giocatore.attacco > 25) giocatore.attacco = 25;
+                scriviLog("🔺 Livello aumentato! Attacco +2 e salute ripristinata", "ok");
+            }
+        }
+
+        function azioneAttacca() { if (giocatore.salute <= 0) return; turnoGiocatore(); if (controllaEsiti() === "continua") { turnoNemico(); controllaEsiti(); } aggiornaUI(); }
+        function azionePozione() { if (giocatore.pozioni <= 0 || giocatore.salute <= 0) return; giocatore.pozioni--; giocatore.salute = limita(giocatore.salute + 25, 0, giocatore.saluteMax); scriviLog("🧪 Usi una pozione e recuperi 25 HP", "ok"); aggiornaUI(); }
+        function azioneCambiaNemico() { nuovoNemico(); scriviLog("💨 Appare un nuovo nemico: " + nemico.nome, "coin"); aggiornaUI(); }
+        function azioneReset() {
+            giocatore = { nome: "Eroe", salute: 100, saluteMax: 100, attacco: 12, punteggio: 0, livello: 1, monete: 0, pozioni: 1, spada: false, scudo: false };
+            riduzioneDanno = 1.0;
+            difficolta = "normale";
+            document.getElementById("campoNome").value = "";
+            document.getElementById("campoDiff").value = "normale";
+            document.getElementById("log").innerHTML = "";
+            scriviLog("🔄 Nuova partita avviata!", "ok");
+            nuovoNemico();
+            aggiornaUI();
+        }
+
+        function applicaImpostazioni() {
+            giocatore.nome = document.getElementById("campoNome").value.trim() || "Eroe";
+            var nuovaDiff = document.getElementById("campoDiff").value;
+            if (nuovaDiff !== difficolta) { difficolta = nuovaDiff; nuovoNemico(); scriviLog("🎯 Difficoltà impostata su " + difficolta, "coin"); }
+            aggiornaUI();
+        }
+
+        // SHOP
+        function aggiornaShopUI() {
+            document.getElementById("moneteShop").textContent = giocatore.monete;
+            document.getElementById("buySpadaBtn").disabled = giocatore.spada;
+            document.getElementById("buySpadaBtn").textContent = giocatore.spada ? "Acquistata" : "Compra";
+            document.getElementById("buyScudoBtn").disabled = giocatore.scudo;
+            document.getElementById("buyScudoBtn").textContent = giocatore.scudo ? "Acquistato" : "Compra";
+            document.getElementById("shopMsg").textContent = "";
+        }
+
+        document.getElementById("btnShop").addEventListener("click", function () {
+            var myModal = new bootstrap.Modal(document.getElementById('shopModal'));
+            myModal.show();
+            aggiornaShopUI();
+        });
+
+        document.getElementById("buyPozioneBtn").addEventListener("click", function () {
+            if (giocatore.monete >= 4) { giocatore.monete -= 4; giocatore.pozioni++; scriviLog("🧪 Hai comprato una Pozione", "coin"); document.getElementById("shopMsg").textContent = "🧪 Pozione acquistata!"; }
+            else { scriviLog("❌ Non hai abbastanza monete", "ko"); document.getElementById("shopMsg").textContent = "❌ Monete insufficienti"; }
+            aggiornaUI();
+        });
+
+        document.getElementById("buySpadaBtn").addEventListener("click", function () {
+            if (giocatore.spada) { scriviLog("⚔️ Hai già una Spada!", "ko"); document.getElementById("shopMsg").textContent = "⚔️ Spada già posseduta"; return; }
+            if (giocatore.monete >= 10) {
+                giocatore.monete -= 10;
+                giocatore.attacco += 3;
+                if (giocatore.attacco > 25) giocatore.attacco = 25;
+                giocatore.spada = true;
+                scriviLog("⚔️ Hai comprato una Spada (+3 Attacco)", "coin");
+                document.getElementById("shopMsg").textContent = "⚔️ Spada acquistata!";
+            } else {
+                scriviLog("❌ Non hai abbastanza monete", "ko");
+                document.getElementById("shopMsg").textContent = "❌ Monete insufficienti";
+            }
+            aggiornaUI();
+        });
+
+        document.getElementById("buyScudoBtn").addEventListener("click", function () {
+            if (giocatore.scudo) { scriviLog("🛡️ Hai già uno Scudo!", "ko"); document.getElementById("shopMsg").textContent = "🛡️ Scudo già posseduto"; return; }
+            if (giocatore.monete >= 8) {
+                giocatore.monete -= 8;
+                riduzioneDanno = 0.8;
+                giocatore.scudo = true;
+                scriviLog("🛡️ Hai comprato uno Scudo (-20% danni)", "coin");
+                document.getElementById("shopMsg").textContent = "🛡️ Scudo acquistato!";
+            } else {
+                scriviLog("❌ Non hai abbastanza monete", "ko");
+                document.getElementById("shopMsg").textContent = "❌ Monete insufficienti";
+            }
+            aggiornaUI();
+        });
+
+        // EVENT LISTENERS
+        document.getElementById("btnAttacca").addEventListener("click", azioneAttacca);
+        document.getElementById("btnPozione").addEventListener("click", azionePozione);
+        document.getElementById("btnCambia").addEventListener("click", azioneCambiaNemico);
+        document.getElementById("btnReset").addEventListener("click", azioneReset);
+        document.getElementById("btnApplica").addEventListener("click", applicaImpostazioni);
+
+        // INIT
+        nuovoNemico();
+        scriviLog("🎉 Benvenuto nel GDR! Imposta Nome e Difficoltà. Divertiti!", "coin");
+        aggiornaUI();
+    </script>
+</body>
+</html>
