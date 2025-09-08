@@ -56,6 +56,19 @@
     </style>
 </head>
 <body>
+
+    <!--AUDIO SOTTOFONDO-->
+    <audio autoplay loop id="soundtrack"> <source src="audio/soundtrack.mp3" type="audio/mpeg"> </audio>
+
+    <!--AUDIO BATTAGLIA-->
+    <audio loop id="audioBattaglia"> <source src="audio/audioBattaglia.mp3" type="audio/mpeg" /> </audio>
+
+    <!--AUDIO MONETE SPESE-->
+    <audio id="audioMoneteSpese"> <source src="audio/audioMoneteSpese.mp3" type="audio/mpeg" /> </audio>
+
+    <!--AUDIO GAME OVER-->
+    <audio id="audioGameOver"> <source src="audio/audioGameOver.mp3" type="audio/mpeg" /> </audio>
+
     <div class="container my-4">
         <div class="card shadow">
             <div class="card-header text-center">
@@ -223,6 +236,7 @@
         function limita(valore, min, max) { if (valore < min) return min; if (valore > max) return max; return valore; }
         function moltiplicatoreDifficolta() { if (difficolta === "facile") return 0.9; if (difficolta === "difficile") return 1.15; return 1.0; }
 
+
         function nuovoNemico() {
             var base = mostri[casualeIntero(0, mostri.length - 1)];
             var hp = Math.round(base.baseSalute * moltiplicatoreDifficolta());
@@ -280,8 +294,23 @@
         }
 
         function controllaEsiti() {
-            if (giocatore.salute <= 0) { scriviLog("💀 Sei stato sconfitto. GAME OVER", "ko"); aggiornaUI(); return "fine"; }
-            if (nemico.salute <= 0) { scriviLog("🎉 Hai sconfitto " + nemico.nome + "!", "ok"); ricompensaVittoria(); nuovoNemico(); aggiornaUI(); return "nuovo-nemico"; }
+            if (giocatore.salute <= 0) {
+                let audioBattaglia = document.getElementById("audioBattaglia");
+                audioBattaglia.pause();
+                audioBattaglia.currentTime = 0; // resetta l’audio
+                document.getElementById("audioGameOver").play();
+                scriviLog("💀 Sei stato sconfitto. GAME OVER", "ko");
+                aggiornaUI();
+                return "fine";
+            }
+
+            if (nemico.salute <= 0) {
+                scriviLog("🎉 Hai sconfitto " + nemico.nome + "!", "ok");
+                ricompensaVittoria();
+                nuovoNemico();
+                aggiornaUI();
+                return "nuovo-nemico";
+            }
             return "continua";
         }
 
@@ -303,12 +332,37 @@
                 giocatore.attacco += 2;
                 if (giocatore.attacco > 25) giocatore.attacco = 25;
                 scriviLog("🔺 Livello aumentato! Attacco +2 e salute ripristinata", "ok");
+                if (giocatore.attacco == 25) { scriviLog("🔺 Livello aumentato! Salute ripristinata", "ok"); }
             }
         }
 
-        function azioneAttacca() { if (giocatore.salute <= 0) return; turnoGiocatore(); if (controllaEsiti() === "continua") { turnoNemico(); controllaEsiti(); } aggiornaUI(); }
-        function azionePozione() { if (giocatore.pozioni <= 0 || giocatore.salute <= 0) return; giocatore.pozioni--; giocatore.salute = limita(giocatore.salute + 25, 0, giocatore.saluteMax); scriviLog("🧪 Usi una pozione e recuperi 25 HP", "ok"); aggiornaUI(); }
-        function azioneCambiaNemico() { nuovoNemico(); scriviLog("💨 Appare un nuovo nemico: " + nemico.nome, "coin"); aggiornaUI(); }
+
+        function azioneAttacca() {
+            if (giocatore.salute <= 0) return;
+            turnoGiocatore();
+            if (controllaEsiti() === "continua") {
+                turnoNemico();                
+                document.getElementById("soundtrack").pause();
+                document.getElementById("audioBattaglia").play();
+                controllaEsiti();
+            } 
+            aggiornaUI();
+            
+        }
+
+        function azionePozione() {
+            if (giocatore.pozioni <= 0 || giocatore.salute <= 0) return;
+            giocatore.pozioni--;
+            giocatore.salute = limita(giocatore.salute + 25, 0, giocatore.saluteMax);
+            scriviLog("🧪 Usi una pozione e recuperi 25 HP", "ok"); aggiornaUI();
+        }
+
+        function azioneCambiaNemico() {
+            nuovoNemico();
+            scriviLog("💨 Appare un nuovo nemico: " + nemico.nome, "coin");
+            aggiornaUI();
+        }
+
         function azioneReset() {
             giocatore = { nome: "Eroe", salute: 100, saluteMax: 100, attacco: 12, punteggio: 0, livello: 1, monete: 0, pozioni: 1, spada: false, scudo: false };
             riduzioneDanno = 1.0;
@@ -318,6 +372,8 @@
             document.getElementById("log").innerHTML = "";
             scriviLog("🔄 Nuova partita avviata!", "ok");
             nuovoNemico();
+            document.getElementById("soundtrack").play();
+            document.getElementById("audioBattaglia").pause();
             aggiornaUI();
         }
 
@@ -345,8 +401,15 @@
         });
 
         document.getElementById("buyPozioneBtn").addEventListener("click", function () {
-            if (giocatore.monete >= 4) { giocatore.monete -= 4; giocatore.pozioni++; scriviLog("🧪 Hai comprato una Pozione", "coin"); document.getElementById("shopMsg").textContent = "🧪 Pozione acquistata!"; }
-            else { scriviLog("❌ Non hai abbastanza monete", "ko"); document.getElementById("shopMsg").textContent = "❌ Monete insufficienti"; }
+            if (giocatore.monete >= 4) {
+                giocatore.monete -= 4; giocatore.pozioni++;
+                scriviLog("🧪 Hai comprato una Pozione", "coin");
+                document.getElementById("shopMsg").textContent = "🧪 Pozione acquistata!";
+                document.getElementById("audioMoneteSpese").play();
+            } else {
+                scriviLog("❌ Non hai abbastanza monete", "ko");
+                document.getElementById("shopMsg").textContent = "❌ Monete insufficienti";
+            }
             aggiornaUI();
         });
 
@@ -359,6 +422,7 @@
                 giocatore.spada = true;
                 scriviLog("⚔️ Hai comprato una Spada (+3 Attacco)", "coin");
                 document.getElementById("shopMsg").textContent = "⚔️ Spada acquistata!";
+                document.getElementById("audioMoneteSpese").play();
             } else {
                 scriviLog("❌ Non hai abbastanza monete", "ko");
                 document.getElementById("shopMsg").textContent = "❌ Monete insufficienti";
@@ -374,12 +438,15 @@
                 giocatore.scudo = true;
                 scriviLog("🛡️ Hai comprato uno Scudo (-20% danni)", "coin");
                 document.getElementById("shopMsg").textContent = "🛡️ Scudo acquistato!";
+                document.getElementById("audioMoneteSpese").play();
             } else {
                 scriviLog("❌ Non hai abbastanza monete", "ko");
                 document.getElementById("shopMsg").textContent = "❌ Monete insufficienti";
             }
             aggiornaUI();
         });
+
+        
 
         // EVENT LISTENERS
         document.getElementById("btnAttacca").addEventListener("click", azioneAttacca);
